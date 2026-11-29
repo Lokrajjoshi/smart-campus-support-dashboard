@@ -133,7 +133,8 @@ with st.sidebar:
     st.markdown("### Dataset status")
     st.write(f"**{len(df):,}** cases loaded")
     st.write(f"**{df.service.nunique()}** campus services")
-    st.write(f"Last refreshed **{datetime.now(ZoneInfo("Asia/Kolkata")).strftime('%d %b %Y, %I:%M %p')}**")
+    refreshed_at = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d %b %Y, %I:%M %p")
+    st.write(f"Last refreshed **{refreshed_at}**")
     if st.button("↻ Refresh dashboard", width="stretch"):
         get_data.clear()
         st.rerun()
