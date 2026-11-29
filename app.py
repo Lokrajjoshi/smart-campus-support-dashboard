@@ -1,8 +1,5 @@
 """Smart Campus Support & Student Experience Dashboard."""
 
-from datetime import datetime
-from zoneinfo import ZoneInfo
-
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -114,7 +111,6 @@ poor_resolved = df[resolved_mask & ((df.satisfaction <= 2) | (df.risk_level == "
 
 with st.sidebar:
     st.markdown("## 🎓 Campus Support")
-    st.caption("MCA B Python Programming · CIA 3")
     st.markdown("---")
     st.markdown("### Navigate")
     page = st.radio(
@@ -129,26 +125,9 @@ with st.sidebar:
         ],
         label_visibility="collapsed",
     )
-    st.markdown("---")
-    st.markdown("### Dataset status")
-    st.write(f"**{len(df):,}** cases loaded")
-    st.write(f"**{df.service.nunique()}** campus services")
-    refreshed_at = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%d %b %Y, %I:%M %p")
-    st.write(f"Last refreshed **{refreshed_at}**")
-    if st.button("↻ Refresh dashboard", width="stretch"):
-        get_data.clear()
-        st.rerun()
-    st.markdown("---")
-    st.markdown("### Risk legend")
-    st.markdown("🟢 **Low:** 0–24 points")
-    st.markdown("🟠 **Medium:** 25–49 points")
-    st.markdown("🔴 **High:** 50–100 points")
-    st.markdown("---")
-    st.caption("Sample dataset · 400 cases")
 
 st.markdown("""
 <div class="hero">
-  <div class="hero-kicker">MCA B Python Programming · CIA 3</div>
   <h1>Smart Campus Support &amp; Student Experience Dashboard</h1>
   <p>A campus support dashboard for examining delays, follow-ups and student feedback.</p>
 </div>
@@ -583,7 +562,7 @@ elif page == "➕ Raise New Case":
 
 elif page == "ℹ️ About the Project":
     section_heading(
-        "ℹ️", "About the project", "A campus support dashboard built for MCA Python Programming CIA 3"
+        "ℹ️", "About the project", "How the dashboard examines support outcomes and student experience"
     )
     a1, a2, a3 = st.columns(3)
     a1.markdown(
