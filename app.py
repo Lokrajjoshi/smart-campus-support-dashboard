@@ -1,6 +1,7 @@
 """Smart Campus Support & Student Experience Dashboard."""
 
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 import pandas as pd
 import plotly.express as px
@@ -15,49 +16,52 @@ st.set_page_config(page_title="Smart Campus Support", page_icon="🎓", layout="
 
 st.markdown("""
 <style>
-  :root {color-scheme: light;}
-  .stApp, [data-testid="stAppViewContainer"] {background:linear-gradient(180deg,#eef5ff 0,#f8fafc 420px,#f8fafc 100%);color:#172033;}
-  [data-testid="stHeader"] {background:rgba(248,250,252,.92);}
-  [data-testid="stSidebar"] {background:linear-gradient(180deg,#0f2454 0%,#173b7a 58%,#0e7490 100%);border-right:0;}
+  :root {color-scheme:light;}
+  .stApp,[data-testid="stAppViewContainer"] {background:#f7f9fc;color:#172033;}
+  [data-testid="stHeader"] {background:rgba(247,249,252,.96);}
+  [data-testid="stSidebar"] {background:#173b63;border-right:0;}
   [data-testid="stSidebar"] * {color:#f8fbff !important;}
   [data-testid="stSidebar"] button {border-color:rgba(255,255,255,.30) !important;}
-  .block-container {padding-top:1.45rem;padding-bottom:3rem;max-width:1500px;}
-  h1,h2,h3 {letter-spacing:-.025em;color:#172033;} p,label,.stCaption {color:#475569;}
-  .hero,.question-grid {width:100%;box-sizing:border-box;}
-  .hero {position:relative;overflow:hidden;padding:2rem 2.1rem;border-radius:24px;color:white;background:linear-gradient(120deg,#112451 0%,#2456d8 58%,#087f9c 100%);box-shadow:0 14px 34px rgba(22,57,133,.20);margin:0 0 1rem;}
-  .hero:after {content:"";position:absolute;width:320px;height:320px;border-radius:50%;right:-95px;top:-165px;background:rgba(255,255,255,.12);}
-  .hero h1 {color:white;margin:.35rem 0 0;font-size:clamp(1.8rem,3vw,2.75rem);line-height:1.08;}.hero p {color:#eaf2ff;margin:.8rem 0 0;font-size:1rem;max-width:720px;}
-  .hero-kicker {color:#bae6fd;font-size:.78rem;font-weight:800;letter-spacing:.10em;text-transform:uppercase;}
-  .hero-grid {display:grid;grid-template-columns:minmax(0,1.55fr) minmax(300px,.65fr);align-items:center;gap:1.8rem;position:relative;z-index:2;}
-  .signal-panel {background:rgba(8,35,82,.34);border:1px solid rgba(255,255,255,.24);border-radius:18px;padding:1rem 1.05rem;}
-  .signal-panel strong {display:block;color:white;margin-bottom:.65rem;font-size:.92rem;}
-  .signal-grid {display:grid;grid-template-columns:1fr 1fr;gap:.5rem;}
-  .signal-item {padding:.48rem .6rem;border-radius:10px;background:rgba(255,255,255,.10);color:#eaf2ff;font-size:.78rem;border:1px solid rgba(255,255,255,.10);}
-  .signal-item:last-child {grid-column:1 / -1;}
-  .question-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:stretch;margin:0 0 1.2rem;}
-  .question-card {position:relative;box-sizing:border-box;min-width:0;height:100%;background:white;border:1px solid #dce7f5;padding:1rem 1.15rem;border-radius:18px;box-shadow:0 6px 22px rgba(30,64,175,.07);color:#334155;}
-  .question-card strong {display:block;color:#173b7a;margin-bottom:.25rem;}
-  .question-card.answer:before {content:"";position:absolute;inset:0 auto 0 0;width:5px;border-radius:18px 0 0 18px;background:#0ea5a8;}
-  .section-heading {margin:1.25rem 0 .7rem;}.section-heading h2 {font-size:1.32rem;margin:0;color:#172033;}.section-heading p {margin:.18rem 0 0;font-size:.9rem;color:#64748b;}
-  div[data-testid="stMetric"] {background:white;padding:1rem 1.05rem;border-radius:17px;box-shadow:0 7px 24px rgba(22,54,112,.08);border:1px solid #e0e9f5;min-height:118px;transition:transform .18s ease,box-shadow .18s ease;}
-  div[data-testid="stMetric"]:hover {transform:translateY(-2px);box-shadow:0 11px 28px rgba(22,54,112,.12);}
+  .block-container {padding-top:1.4rem;padding-bottom:2.5rem;max-width:1450px;}
+  h1,h2,h3 {color:#172033;}
+  p,label,.stCaption {color:#475569;}
+  .hero {padding:1.4rem 1.6rem;border-radius:12px;color:#173b63;background:white;border:1px solid #d8e1eb;border-left:6px solid #208c87;margin-bottom:.7rem;}
+  .hero h1 {color:#173b63;margin:.25rem 0 0;font-size:clamp(1.65rem,2.5vw,2.25rem);line-height:1.2;}
+  .hero p {color:#526273;margin:.45rem 0 0;font-size:1rem;}
+  .hero-kicker {color:#208c87;font-size:.78rem;font-weight:700;}
+  .question-grid {display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:.4rem 0 1rem;}
+  .question-card {background:white;border:1px solid #dce3eb;padding:.9rem 1rem;border-radius:10px;color:#334155;}
+  .question-card strong {display:block;color:#173b63;margin-bottom:.25rem;}
+  .question-card.answer {border-left:5px solid #208c87;}
+  .section-heading {margin:1.25rem 0 .7rem;}
+  .section-heading h2 {font-size:1.3rem;margin:0;color:#172033;}
+  .section-heading p {margin:.18rem 0 0;font-size:.9rem;color:#64748b;}
+  div[data-testid="stMetric"] {background:white;padding:.85rem;border-radius:10px;border:1px solid #dce3eb;min-height:100px;}
   div[data-testid="stMetric"] label,div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {color:#64748b !important;font-weight:700 !important;}
-  div[data-testid="stMetric"] [data-testid="stMetricValue"] * {color:#172033 !important;} div[data-testid="stMetricDelta"] * {color:#0f766e !important;}
-  .mini-card {height:100%;background:white;border:1px solid #e0e9f5;border-radius:17px;padding:1rem 1.05rem;box-shadow:0 7px 24px rgba(22,54,112,.07);}
-  .mini-card .icon {font-size:1.35rem}.mini-card .label {font-size:.78rem;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.mini-card .value {font-size:1.08rem;color:#172033;font-weight:800;margin-top:.25rem}.mini-card .note {font-size:.78rem;color:#64748b;margin-top:.18rem}
-  .risk-card {background:white;border:1px solid #e0e9f5;border-radius:18px;padding:1.1rem 1.2rem;box-shadow:0 7px 24px rgba(22,54,112,.07)}.risk-low {border-left:6px solid #22c55e}.risk-medium {border-left:6px solid #f59e0b}.risk-high {border-left:6px solid #ef4444}
-  .step-card {background:#eff6ff;border:1px solid #bfdbfe;border-radius:16px;padding:1rem 1.1rem;color:#1e3a5f;margin-bottom:.6rem}.step-number {display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:#2563eb;color:white;font-weight:800;margin-right:.45rem}
-  [data-testid="stSidebar"] [role="radiogroup"] {gap:.38rem;}
-  [data-testid="stSidebar"] [role="radiogroup"] label {background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.10);border-radius:12px;padding:.58rem .65rem;transition:.2s;}
-  [data-testid="stSidebar"] [role="radiogroup"] label:hover {background:rgba(255,255,255,.16);}
-  [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:linear-gradient(90deg,rgba(59,130,246,.55),rgba(14,165,233,.28));border-color:rgba(255,255,255,.36);box-shadow:0 7px 20px rgba(0,0,0,.14);}
-  [data-testid="stSidebar"] .stButton button {background:rgba(255,255,255,.13) !important;color:white !important;border:1px solid rgba(255,255,255,.28) !important;}
-  [data-testid="stSidebar"] .stButton button:hover {background:rgba(255,255,255,.23) !important;transform:translateY(-1px);}
-  [data-testid="stDataFrame"],[data-testid="stPlotlyChart"] {background:white;border-radius:18px;border:1px solid #e0e9f5;box-shadow:0 7px 24px rgba(22,54,112,.07);overflow:hidden}
-  [data-testid="stForm"] {background:white;border:1px solid #dce7f5;border-radius:20px;padding:1.25rem;box-shadow:0 8px 28px rgba(22,54,112,.08)}
-  [data-baseweb="input"]>div,[data-baseweb="select"]>div,textarea {background:white !important;color:#172033 !important} input,textarea {color:#172033 !important;-webkit-text-fill-color:#172033 !important}
-  [data-testid="stExpander"] {background:white;border-radius:15px;border:1px solid #e0e9f5}.stAlert {border-radius:15px} footer {visibility:hidden}
-  @media(max-width:900px){.question-grid,.hero-grid{grid-template-columns:1fr}.hero{padding:1.4rem}.block-container{padding-left:1rem;padding-right:1rem}}
+  div[data-testid="stMetric"] [data-testid="stMetricValue"] * {color:#172033 !important;}
+  .mini-card {height:100%;background:white;border:1px solid #dce3eb;border-radius:10px;padding:.9rem;}
+  .mini-card .icon {font-size:1.25rem;}
+  .mini-card .label {font-size:.76rem;color:#64748b;font-weight:700;text-transform:uppercase;letter-spacing:.03em;}
+  .mini-card .value {font-size:1.05rem;color:#172033;font-weight:700;margin-top:.25rem;}
+  .mini-card .note {font-size:.8rem;color:#64748b;margin-top:.18rem;}
+  .risk-card {background:white;border:1px solid #dce3eb;border-radius:10px;padding:1rem;}
+  .risk-low {border-left:5px solid #22c55e;}
+  .risk-medium {border-left:5px solid #f59e0b;}
+  .risk-high {border-left:5px solid #ef4444;}
+  .step-card {background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:.9rem 1rem;color:#1e3a5f;margin-bottom:.6rem;}
+  .step-number {display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:50%;background:#2563eb;color:white;font-weight:700;margin-right:.45rem;}
+  [data-testid="stSidebar"] [role="radiogroup"] {gap:.35rem;}
+  [data-testid="stSidebar"] [role="radiogroup"] label {background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);border-radius:9px;padding:.55rem .65rem;}
+  [data-testid="stSidebar"] [role="radiogroup"] label:has(input:checked) {background:rgba(255,255,255,.17);border-color:rgba(255,255,255,.35);}
+  [data-testid="stSidebar"] .stButton button {background:rgba(255,255,255,.12) !important;color:white !important;border:1px solid rgba(255,255,255,.3) !important;}
+  [data-testid="stDataFrame"],[data-testid="stPlotlyChart"] {background:white;border-radius:10px;border:1px solid #dce3eb;overflow:hidden;}
+  [data-testid="stForm"] {background:white;border:1px solid #dce3eb;border-radius:10px;padding:1rem;}
+  [data-baseweb="input"]>div,[data-baseweb="select"]>div,textarea {background:white !important;color:#172033 !important;}
+  input,textarea {color:#172033 !important;-webkit-text-fill-color:#172033 !important;}
+  [data-testid="stExpander"] {background:white;border-radius:10px;border:1px solid #dce3eb;}
+  .stAlert {border-radius:10px;}
+  footer {visibility:hidden;}
+  @media(max-width:900px){.question-grid{grid-template-columns:1fr}.hero{padding:1.2rem}.block-container{padding-left:1rem;padding-right:1rem;}}
 </style>
 """, unsafe_allow_html=True)
 
@@ -110,7 +114,7 @@ poor_resolved = df[resolved_mask & ((df.satisfaction <= 2) | (df.risk_level == "
 
 with st.sidebar:
     st.markdown("## 🎓 Campus Support")
-    st.caption("Support and experience analytics")
+    st.caption("MCA B Python Programming · CIA 3")
     st.markdown("---")
     st.markdown("### Navigate")
     page = st.radio(
@@ -121,7 +125,7 @@ with st.sidebar:
             "🏢 Service Analytics",
             "💙 Experience Analytics",
             "➕ Raise New Case",
-            "ℹ️ About & Method",
+            "ℹ️ About the Project",
         ],
         label_visibility="collapsed",
     )
@@ -129,7 +133,7 @@ with st.sidebar:
     st.markdown("### Dataset status")
     st.write(f"**{len(df):,}** cases loaded")
     st.write(f"**{df.service.nunique()}** campus services")
-    st.write(f"Last refreshed **{datetime.now().strftime('%d %b %Y, %I:%M %p')}**")
+    st.write(f"Last refreshed **{datetime.now(ZoneInfo("Asia/Kolkata")).strftime('%d %b %Y, %I:%M %p')}**")
     if st.button("↻ Refresh dashboard", width="stretch"):
         get_data.clear()
         st.rerun()
@@ -139,30 +143,17 @@ with st.sidebar:
     st.markdown("🟠 **Medium:** 25–49 points")
     st.markdown("🔴 **High:** 50–100 points")
     st.markdown("---")
-    st.caption("Synthetic demonstration data — not real university operational data.")
+    st.caption("Sample dataset · 400 cases")
 
 st.markdown("""
-<div class="hero"><div class="hero-grid">
-  <div>
-    <div class="hero-kicker">Campus support analytics</div>
-    <h1>Smart Campus Support &<br>Student Experience Dashboard</h1>
-    <p>See beyond ticket closure and understand how students actually experienced campus support.</p>
-  </div>
-  <div class="signal-panel" aria-label="Experience signals used in the dashboard">
-    <strong>Experience signals</strong>
-    <div class="signal-grid">
-      <div class="signal-item">Waiting time</div>
-      <div class="signal-item">Handoffs</div>
-      <div class="signal-item">Follow-ups</div>
-      <div class="signal-item">Reopened cases</div>
-      <div class="signal-item">Student satisfaction</div>
-    </div>
-  </div>
-</div>
+<div class="hero">
+  <div class="hero-kicker">MCA B Python Programming · CIA 3</div>
+  <h1>Smart Campus Support &amp; Student Experience Dashboard</h1>
+  <p>A campus support dashboard for examining delays, follow-ups and student feedback.</p>
 </div>
 <div class="question-grid">
-  <div class="question-card"><strong>❓ Core question</strong>Why can students have a poor support experience even when their ticket is marked resolved?</div>
-  <div class="question-card answer"><strong>💡 Central insight</strong>Resolution tells us whether the issue was closed; student experience tells us how well it was resolved.</div>
+  <div class="question-card"><strong>Core question</strong>Why can a student still have a poor experience after a ticket is marked resolved?</div>
+  <div class="question-card answer"><strong>Main idea</strong>Ticket closure shows the outcome; experience signals show the effort behind it.</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -589,9 +580,9 @@ elif page == "➕ Raise New Case":
                 except ValueError as error:
                     st.error(str(error))
 
-elif page == "ℹ️ About & Method":
+elif page == "ℹ️ About the Project":
     section_heading(
-        "ℹ️", "About the project", "Method, data ethics and explainable decision logic"
+        "ℹ️", "About the project", "A campus support dashboard built for MCA Python Programming CIA 3"
     )
     a1, a2, a3 = st.columns(3)
     a1.markdown(
@@ -609,8 +600,8 @@ elif page == "ℹ️ About & Method":
     )
     a3.markdown(
         "<div class='mini-card'><div class='icon'>🛡️</div>"
-        "<div class='label'>Data ethics</div><div class='value'>Synthetic and private</div>"
-        "<div class='note'>400 reproducible cases with no personal student information.</div></div>",
+        "<div class='label'>Dataset</div><div class='value'>400 sample cases</div>"
+        "<div class='note'>Sample records for demonstrating the dashboard features.</div></div>",
         unsafe_allow_html=True,
     )
     st.markdown("### Experience-risk rule")
@@ -625,7 +616,3 @@ elif page == "ℹ️ About & Method":
             "Reopened +15 | satisfaction 3/+8, 1–2/+20 | Low <25, Medium 25–49, High 50+",
             language="text",
         )
-    with st.expander("Research connection"):
-        st.write("This project is an applied extension of the CarePulse research rationale about why technically resolved support tickets may still frustrate users. It remains a distinct support-experience analytics application.")
-    with st.expander("Important limitation"):
-        st.write("The baseline is synthetic and demonstrates the analytical method; it does not measure actual university performance. A production system would require approved, anonymised university data and durable managed storage.")

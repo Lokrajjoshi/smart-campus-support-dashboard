@@ -1,6 +1,7 @@
 """SQLite persistence and validation for campus support cases."""
 
 from datetime import datetime
+from zoneinfo import ZoneInfo
 from pathlib import Path
 import sqlite3
 
@@ -88,7 +89,7 @@ def add_case(case: dict, db_path: Path = DB_PATH) -> str:
     case_id = f"SCS-{number:04d}"
     row = {
         "case_id": case_id,
-        "created_at": datetime.now().isoformat(sep=" ", timespec="minutes"),
+        "created_at": datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None).isoformat(sep=" ", timespec="minutes"),
         "resolved_at": None,
         "service": case["service"],
         "department": DEPARTMENT[case["service"]],
