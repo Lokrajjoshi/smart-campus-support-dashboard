@@ -13,7 +13,7 @@ st.set_page_config(page_title="Smart Campus Support", page_icon="🎓", layout="
 
 st.markdown("""
 <style>
-  :root {color-scheme:light;--paper:#f4f1ea;--surface:#fffefa;--ink:#263238;--muted:#68716e;--line:#d9d5cb;--nav:#263d46;--rust:#b75e45;--sage:#7d9276;}
+  :root {color-scheme:light;--paper:#f4f1ea;--surface:#fffefa;--ink:#263238;--muted:#606966;--line:#d9d5cb;--nav:#263d46;--rust:#a95540;--sage:#7d9276;}
   .stApp,[data-testid="stAppViewContainer"] {background:var(--paper);color:var(--ink);}
   [data-testid="stHeader"] {background:rgba(244,241,234,.96);}
   [data-testid="stSidebar"] {background:var(--nav);border-right:1px solid #1b3038;}
@@ -38,7 +38,7 @@ st.markdown("""
   .section-heading h2 {font-size:1.45rem;margin:0;color:var(--ink);}
   .section-heading p {margin:.2rem 0 0;font-size:.88rem;color:var(--muted);}
   div[data-testid="stMetric"] {background:var(--surface);padding:.95rem 1rem;border-radius:3px;border:1px solid var(--line);border-top:3px solid var(--sage);min-height:104px;}
-  div[data-testid="stMetric"] label,div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {color:#68716e !important;font-weight:700 !important;}
+  div[data-testid="stMetric"] label,div[data-testid="stMetric"] [data-testid="stMetricLabel"] * {color:#5f6865 !important;font-weight:700 !important;}
   div[data-testid="stMetric"] [data-testid="stMetricValue"] * {color:var(--ink) !important;font-family:Georgia,serif;}
   .mini-card {height:100%;background:var(--surface);border:1px solid var(--line);border-radius:3px;padding:1rem;border-top:3px solid var(--sage);}
   .mini-card .icon {font-family:Georgia,serif;font-size:.82rem;font-weight:700;color:var(--rust);letter-spacing:.08em;}
@@ -344,7 +344,7 @@ elif page == "Request Explorer":
             f"<b>{selected} · {row.title}</b><br>"
             f"<span style='font-size:1.35rem;font-weight:800;color:#263238'>"
             f"{level} risk — {score}/100</span><br>"
-            f"<span style='color:#64748b'>{' • '.join(reasons)}</span></div>",
+            f"<span style='color:#5f6865'>{' • '.join(reasons)}</span></div>",
             unsafe_allow_html=True,
         )
     else:
