@@ -541,13 +541,19 @@ elif page == "Raise a Request":
                 height=150,
                 placeholder="Explain what happened, where it happened and how it affected you...",
             )
-            consent = st.checkbox("I confirm that I have not entered private student data")
+            consent = st.checkbox(
+                "I confirm that I have not entered private student data (required)",
+                value=False,
+                key="privacy_confirmation",
+            )
             submitted = st.form_submit_button(
                 "Submit support case →", type="primary", width="stretch"
             )
         if submitted:
             if not consent:
-                st.error("Please confirm the privacy statement before submitting.")
+                st.error("Tick the required privacy confirmation before submitting.")
+            elif not title.strip() or not description.strip():
+                st.error("Enter a short title and describe the issue before submitting.")
             else:
                 try:
                     new_id = add_case(
