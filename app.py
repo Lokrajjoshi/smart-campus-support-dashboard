@@ -129,11 +129,11 @@ with st.sidebar:
 st.markdown("""
 <div class="hero">
   <h1>Smart Campus Support &amp; Student Experience Dashboard</h1>
-  <p>A campus support dashboard for examining delays, follow-ups and student feedback.</p>
+  <p>A shared support tool for students, faculty and staff to report campus service issues and understand how support is experienced.</p>
 </div>
 <div class="question-grid">
-  <div class="question-card"><strong>Core question</strong>Why can a student still have a poor experience after a ticket is marked resolved?</div>
-  <div class="question-card answer"><strong>Main idea</strong>Ticket closure shows the outcome; experience signals show the effort behind it.</div>
+  <div class="question-card"><strong>Core question</strong>Where do campus support requests create delays or repeated effort for the people who need help?</div>
+  <div class="question-card answer"><strong>Main idea</strong>Case status shows the outcome; experience signals show the effort behind it.</div>
 </div>
 """, unsafe_allow_html=True)
 
@@ -144,10 +144,10 @@ if page == "🏠 Overview":
     section_heading(
         "📊",
         "Campus support at a glance",
-        "Live summary of the current case dataset",
+        "Current requests, response outcomes and experience signals",
     )
     k1, k2, k3, k4, k5 = st.columns(5)
-    k1.metric("Total cases", f"{len(df):,}", "Live dataset")
+    k1.metric("Total requests", f"{len(df):,}", "Current records")
     k2.metric("Open / in progress", int((~resolved_mask).sum()), "Needs attention")
     k3.metric("Resolution rate", f"{resolved_mask.mean():.1%}", "Resolved + closed")
     k4.metric(
@@ -208,7 +208,7 @@ if page == "🏠 Overview":
         names="risk_level",
         values="count",
         hole=0.63,
-        title="Student experience risk distribution",
+        title="Support experience risk distribution",
         color="risk_level",
         color_discrete_map={"Low": "#22c55e", "Medium": "#f59e0b", "High": "#ef4444"},
     )
@@ -251,8 +251,8 @@ if page == "🏠 Overview":
 
     section_heading(
         "🚩",
-        "Resolved, but still a poor experience",
-        "Cases where operational closure hides student frustration",
+        "Resolved requests with experience friction",
+        "Cases where closure may hide extra effort or frustration",
     )
     poor_columns = [
         "case_id",
@@ -422,14 +422,14 @@ elif page == "🏢 Service Analytics":
 elif page == "💙 Experience Analytics":
     section_heading(
         "💙",
-        "Student experience signals",
-        "Measure the effort and friction hidden behind ticket status",
+        "Campus community experience signals",
+        "Measure the effort and friction hidden behind request status",
     )
     resolved = df[resolved_mask].copy()
     e1, e2, e3, e4 = st.columns(4)
     e1.metric("Median waiting", f"{df.waiting_hours.median():.1f} h", "Before support starts")
     e2.metric("Cases with handoffs", f"{(df.handoffs > 0).mean():.1%}", "Moved between teams")
-    e3.metric("Cases with follow-ups", f"{(df.follow_ups > 0).mean():.1%}", "Student chased progress")
+    e3.metric("Cases with follow-ups", f"{(df.follow_ups > 0).mean():.1%}", "Requester followed up")
     e4.metric("Reopened resolved cases", f"{resolved.reopened.mean():.1%}", "Issue returned")
 
     c1, c2 = st.columns(2)
@@ -440,7 +440,7 @@ elif page == "💙 Experience Analytics":
         color="risk_level",
         category_orders={"risk_level": ["Low", "Medium", "High"]},
         log_y=True,
-        title="Waiting time grows with experience risk",
+        title="Waiting time by support experience risk",
         color_discrete_map={"Low": "#22c55e", "Medium": "#f59e0b", "High": "#ef4444"},
         labels={
             "risk_level": "Experience risk",
@@ -455,7 +455,7 @@ elif page == "💙 Experience Analytics":
         color="reopened",
         barmode="group",
         nbins=5,
-        title="Satisfaction: reopened vs not reopened",
+        title="Requester satisfaction: reopened vs not reopened",
         color_discrete_map={False: "#2563eb", True: "#ef4444"},
         labels={"satisfaction": "Satisfaction (1–5)", "count": "Cases"},
     )
@@ -470,7 +470,7 @@ elif page == "💙 Experience Analytics":
         color="risk_level",
         size="waiting_hours",
         hover_data=["case_id", "service", "status"],
-        title="More effort usually means higher risk",
+        title="More follow-up effort can mean higher risk",
         color_discrete_map={"Low": "#22c55e", "Medium": "#f59e0b", "High": "#ef4444"},
         labels={"student_effort": "Handoffs + follow-ups", "risk_score": "Risk score"},
     )
@@ -503,14 +503,14 @@ elif page == "➕ Raise New Case":
     section_heading(
         "➕",
         "Raise a new campus support case",
-        "Submit a demonstration case and watch the dashboard update immediately",
+        "For students, faculty, staff and other campus members. Submit a service issue and see it appear in the dashboard.",
     )
     form_col, guide_col = st.columns([1.45, 0.75])
     with guide_col:
         st.markdown("### How it works")
         st.markdown("<div class='step-card'><span class='step-number'>1</span><b>Choose the service</b><br>Select the campus team that should handle the issue.</div>",unsafe_allow_html=True)
         st.markdown("<div class='step-card'><span class='step-number'>2</span><b>Describe the problem</b><br>Give a short, clear description without private information.</div>",unsafe_allow_html=True)
-        st.markdown("<div class='step-card'><span class='step-number'>3</span><b>Live dashboard update</b><br>SQLite stores the case and all metrics refresh.</div>",unsafe_allow_html=True)
+        st.markdown("<div class='step-card'><span class='step-number'>3</span><b>Immediate update</b><br>Your new request appears in dashboard metrics.</div>",unsafe_allow_html=True)
         st.warning("🔒 Do not enter names, student IDs, email addresses or phone numbers.")
     with form_col:
         service = st.selectbox(
@@ -567,21 +567,21 @@ elif page == "ℹ️ About the Project":
     a1, a2, a3 = st.columns(3)
     a1.markdown(
         "<div class='mini-card'><div class='icon'>🎯</div>"
-        "<div class='label'>Purpose</div><div class='value'>Look beyond closure</div>"
-        "<div class='note'>Measure how well support was experienced, not only whether it ended.</div></div>",
+        "<div class='label'>Purpose</div><div class='value'>Support for the campus community</div>"
+        "<div class='note'>Students, faculty and staff can report campus service issues in one place.</div></div>",
         unsafe_allow_html=True,
     )
     a2.markdown(
         "<div class='mini-card'><div class='icon'>⚡</div>"
-        "<div class='label'>Real-time meaning</div>"
-        "<div class='value'>Live user-action updates</div>"
-        "<div class='note'>Form submissions persist in SQLite and immediately refresh analysis.</div></div>",
+        "<div class='label'>Immediate updates</div>"
+        "<div class='value'>Requests appear as they are submitted</div>"
+        "<div class='note'>The request is saved in SQLite and included in the refreshed analysis.</div></div>",
         unsafe_allow_html=True,
     )
     a3.markdown(
         "<div class='mini-card'><div class='icon'>🛡️</div>"
-        "<div class='label'>Dataset</div><div class='value'>400 sample cases</div>"
-        "<div class='note'>Sample records for demonstrating the dashboard features.</div></div>",
+        "<div class='label'>Starting records</div><div class='value'>400 example requests</div>"
+        "<div class='note'>Built-in records are examples; this app is not connected to live university systems.</div></div>",
         unsafe_allow_html=True,
     )
     st.markdown("### Experience-risk rule")
