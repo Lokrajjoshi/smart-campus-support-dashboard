@@ -44,7 +44,7 @@ DESCRIPTIONS = {
 
 def generate_cases(count: int = 400, seed: int = 20261120) -> pd.DataFrame:
     random.seed(seed)
-    end = datetime(2026, 11, 20, 18, 0)
+    end = datetime(2026, 11, 29, 9, 0)
     rows = []
 
     for index in range(1, count + 1):

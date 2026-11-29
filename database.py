@@ -18,6 +18,7 @@ COLUMNS = [
     "case_id", "created_at", "resolved_at", "service", "department", "category",
     "priority", "status", "title", "description", "waiting_hours", "resolution_hours",
     "follow_ups", "handoffs", "reopened", "satisfaction", "source",
+    "updated_at", "resolution_note",
 ]
 
 
@@ -49,9 +50,19 @@ def initialise_database(db_path: Path = DB_PATH) -> None:
             handoffs INTEGER NOT NULL CHECK(handoffs >= 0),
             reopened INTEGER NOT NULL CHECK(reopened IN (0,1)),
             satisfaction INTEGER CHECK(satisfaction BETWEEN 1 AND 5),
-            source TEXT NOT NULL
+            source TEXT NOT NULL,
+            updated_at TEXT,
+            resolution_note TEXT NOT NULL DEFAULT ''
         )
     """)
+    # Keep existing local project databases usable when the schema gains fields.
+    existing_columns = {
+        row[1] for row in con.execute("PRAGMA table_info(cases)").fetchall()
+    }
+    if "updated_at" not in existing_columns:
+        con.execute("ALTER TABLE cases ADD COLUMN updated_at TEXT")
+    if "resolution_note" not in existing_columns:
+        con.execute("ALTER TABLE cases ADD COLUMN resolution_note TEXT NOT NULL DEFAULT ''")
     count = con.execute("SELECT COUNT(*) FROM cases").fetchone()[0]
     if count == 0:
         frame = generate_cases()
@@ -105,9 +116,76 @@ def add_case(case: dict, db_path: Path = DB_PATH) -> str:
         "reopened": 0,
         "satisfaction": None,
         "source": "User submitted in app",
+        "updated_at": datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None).isoformat(sep=" ", timespec="minutes"),
+        "resolution_note": "",
     }
     placeholders = ",".join("?" for _ in COLUMNS)
     con.execute(f"INSERT INTO cases ({','.join(COLUMNS)}) VALUES ({placeholders})", [row[c] for c in COLUMNS])
     con.commit()
     con.close()
     return case_id
+
+
+def update_case_status(
+    case_id: str,
+    new_status: str,
+    resolution_note: str = "",
+    db_path: Path = DB_PATH,
+) -> None:
+    """Update a submitted case through the simple demonstration workflow."""
+    allowed_transitions = {
+        "Open": {"In Progress"},
+        "In Progress": {"Resolved"},
+        "Resolved": {"In Progress", "Closed"},
+        "Closed": set(),
+    }
+    if new_status not in {"Open", "In Progress", "Resolved", "Closed"}:
+        raise ValueError("Unknown case status")
+    if len(resolution_note.strip()) > 600:
+        raise ValueError("Resolution note must be 600 characters or fewer")
+    if new_status == "Resolved" and not resolution_note.strip():
+        raise ValueError("Add a short resolution note before resolving the case")
+
+    con = connection(db_path)
+    try:
+        con.execute("BEGIN IMMEDIATE")
+        row = con.execute(
+            "SELECT status, created_at FROM cases WHERE case_id = ?",
+            (case_id,),
+        ).fetchone()
+        if row is None:
+            raise ValueError("Case ID was not found")
+        current_status, created_at = row
+        if new_status not in allowed_transitions[current_status]:
+            raise ValueError(f"Cannot change a {current_status} case to {new_status}")
+
+        now = datetime.now(ZoneInfo("Asia/Kolkata")).replace(tzinfo=None)
+        created = datetime.fromisoformat(created_at)
+        elapsed_hours = max(0.0, (now - created).total_seconds() / 3600)
+        if new_status == "In Progress":
+            con.execute(
+                "UPDATE cases SET status=?, waiting_hours=CASE WHEN status='Open' THEN ? "
+                "ELSE waiting_hours END, updated_at=?, "
+                "reopened=CASE WHEN ?='Resolved' THEN 1 ELSE reopened END, "
+                "resolved_at=NULL, resolution_hours=NULL, resolution_note='' "
+                "WHERE case_id=?",
+                (new_status, round(elapsed_hours, 1), now.isoformat(sep=" ", timespec="minutes"), current_status, case_id),
+            )
+        elif new_status == "Resolved":
+            con.execute(
+                "UPDATE cases SET status=?, resolved_at=?, resolution_hours=?, "
+                "updated_at=?, resolution_note=? WHERE case_id=?",
+                (new_status, now.isoformat(sep=" ", timespec="minutes"), round(elapsed_hours, 1),
+                 now.isoformat(sep=" ", timespec="minutes"), resolution_note.strip(), case_id),
+            )
+        else:
+            con.execute(
+                "UPDATE cases SET status=?, updated_at=? WHERE case_id=?",
+                (new_status, now.isoformat(sep=" ", timespec="minutes"), case_id),
+            )
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise
+    finally:
+        con.close()

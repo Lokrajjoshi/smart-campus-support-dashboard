@@ -5,7 +5,7 @@ import plotly.express as px
 import streamlit as st
 
 from data_generator import SERVICES
-from database import add_case, load_cases
+from database import add_case, load_cases, update_case_status
 from risk import add_risk_columns, score_experience_risk
 
 
@@ -69,7 +69,17 @@ st.markdown("""
 
 @st.cache_data(ttl=3)
 def get_data() -> pd.DataFrame:
-    return add_risk_columns(load_cases())
+    frame = add_risk_columns(load_cases())
+    created = pd.to_datetime(frame["created_at"])
+    now = pd.Timestamp.now(tz="Asia/Kolkata").tz_localize(None)
+    frame["age_hours"] = ((now - created).dt.total_seconds() / 3600).clip(lower=0)
+    targets = {"Critical": 4, "High": 24, "Medium": 48, "Low": 72}
+    frame["demo_target_hours"] = frame["priority"].map(targets)
+    open_cases = ~frame["status"].isin(["Resolved", "Closed"])
+    elapsed = frame["age_hours"].where(open_cases, frame["resolution_hours"].fillna(frame["age_hours"]))
+    frame["demo_target_state"] = "Within demo target"
+    frame.loc[elapsed > frame["demo_target_hours"], "demo_target_state"] = "Past demo target"
+    return frame
 
 
 def section_heading(icon: str, title: str, subtitle: str) -> None:
@@ -151,16 +161,41 @@ if page == "Overview":
         "Campus support at a glance",
         "Current requests, response outcomes and experience signals",
     )
-    k1, k2, k3, k4, k5 = st.columns(5)
+    k1, k2, k3 = st.columns(3)
     k1.metric("Total requests", f"{len(df):,}", "Current records")
     k2.metric("Open / in progress", int((~resolved_mask).sum()), "Needs attention")
     k3.metric("Resolution rate", f"{resolved_mask.mean():.1%}", "Resolved + closed")
+    k4, k5, k6 = st.columns(3)
     k4.metric(
         "High experience risk",
         int((df.risk_level == "High").sum()),
         "Priority review",
     )
     k5.metric("Poor despite resolved", len(poor_resolved), "Hidden experience gap")
+    k6.metric(
+        "Past demo target",
+        int((df.demo_target_state.eq("Past demo target") & ~resolved_mask).sum()),
+        "Open cases only",
+    )
+    st.caption("Illustrative project targets only; these are not official university service commitments.")
+
+    overdue = df[df.demo_target_state.eq("Past demo target") & ~resolved_mask].copy()
+    if not overdue.empty:
+        section_heading("🚩", "Requests needing attention", "Open cases beyond the project’s illustrative service targets")
+        overdue["age_hours"] = overdue["age_hours"].round(1)
+        priority_order = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
+        overdue["priority_order"] = overdue["priority"].map(priority_order)
+        st.dataframe(
+            overdue.sort_values(["priority_order", "age_hours"], ascending=[True, False])
+            [["case_id", "service", "priority", "status", "age_hours", "demo_target_hours", "risk_level"]]
+            .head(8),
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "age_hours": st.column_config.NumberColumn("Age (h)", format="%.1f"),
+                "demo_target_hours": st.column_config.NumberColumn("Demo target (h)", format="%d"),
+            },
+        )
 
     busiest = df.service.value_counts().idxmax()
     slowest = df.groupby("service").resolution_hours.median().idxmax()
@@ -288,7 +323,7 @@ if page == "Overview":
 elif page == "Request Explorer":
     section_heading(
         "🔎",
-        "Ticket Explorer",
+        "Request Explorer",
         "Search, filter and understand individual campus support cases",
     )
     shown = filter_cases(df, "explorer")
@@ -349,6 +384,68 @@ elif page == "Request Explorer":
         )
     else:
         st.warning("No cases match those filters. Remove one or more filters to continue.")
+
+    section_heading("↳", "Track a request", "Look up the current status using the case ID shown after submission")
+    with st.form("track_case"):
+        lookup_id = st.text_input("Case ID", placeholder="Example: SCS-0401", max_chars=12).strip().upper()
+        track_clicked = st.form_submit_button("Check request status")
+    if track_clicked:
+        tracked = df[df.case_id.eq(lookup_id)]
+        if tracked.empty:
+            st.error("That case ID was not found. Check the ID and try again.")
+        else:
+            case = tracked.iloc[0]
+            st.info(
+                f"**{case.case_id} · {case.title}**  \n"
+                f"Service: {case.service} → {case.department}  ·  "
+                f"Status: **{case.status}**  ·  Priority: **{case.priority}**"
+            )
+            if case.get("resolution_note", ""):
+                st.caption(f"Resolution update: {case.resolution_note}")
+
+    section_heading("↳", "Demonstration service desk", "Process requests submitted in this app")
+    st.warning(
+        "Demo controls have no staff sign-in. Use only synthetic examples; do not treat this public prototype as an official service desk."
+    )
+    submitted_cases = df[df.source.eq("User submitted in app")].copy()
+    if submitted_cases.empty:
+        st.caption("No new requests have been submitted in this session/database yet.")
+    else:
+        submitted_cases["age_hours"] = submitted_cases["age_hours"].round(1)
+        st.dataframe(
+            submitted_cases.sort_values("created_at", ascending=False)
+            [["case_id", "service", "category", "priority", "status", "age_hours", "risk_level"]],
+            width="stretch",
+            hide_index=True,
+            column_config={"age_hours": st.column_config.NumberColumn("Age (h)", format="%.1f")},
+        )
+        selected_case_id = st.selectbox("Select submitted case", submitted_cases.case_id.tolist())
+        selected_case = submitted_cases[submitted_cases.case_id.eq(selected_case_id)].iloc[0]
+        transitions = {
+            "Open": ["In Progress"],
+            "In Progress": ["Resolved"],
+            "Resolved": ["In Progress", "Closed"],
+            "Closed": [],
+        }
+        next_states = transitions[selected_case.status]
+        if next_states:
+            with st.form("update_case_status"):
+                next_status = st.selectbox("Update status", next_states)
+                resolution_note = st.text_area(
+                    "Resolution note (required when resolving)", max_chars=600,
+                    placeholder="Briefly describe what was done. Do not include personal data.",
+                )
+                update_clicked = st.form_submit_button("Save status update", type="primary")
+            if update_clicked:
+                try:
+                    update_case_status(selected_case_id, next_status, resolution_note)
+                    get_data.clear()
+                    st.success(f"{selected_case_id} updated to {next_status}.")
+                    st.rerun()
+                except ValueError as error:
+                    st.error(str(error))
+        else:
+            st.caption("This case is closed. No further status changes are available in the demo workflow.")
 
 elif page == "Service Performance":
     section_heading(
@@ -523,28 +620,34 @@ elif page == "Raise a Request":
             list(SERVICES),
             help="Select the service responsible for the issue",
         )
-        with st.form("new_case", clear_on_submit=True):
-            category = st.selectbox("Issue category *", SERVICES[service])
+        form_version = st.session_state.get("case_form_version", 0)
+        with st.form(f"new_case_{form_version}", clear_on_submit=False):
+            category = st.selectbox(
+                "Issue category *", SERVICES[service], key=f"case_category_{form_version}"
+            )
             priority = st.select_slider(
                 "Priority *",
                 options=["Low", "Medium", "High", "Critical"],
                 value="Medium",
+                key=f"case_priority_{form_version}",
             )
             title = st.text_input(
                 "Short title *",
                 max_chars=100,
                 placeholder="Example: Wi-Fi disconnecting in computer lab",
+                key=f"case_title_{form_version}",
             )
             description = st.text_area(
                 "Describe the issue *",
                 max_chars=600,
                 height=150,
                 placeholder="Explain what happened, where it happened and how it affected you...",
+                key=f"case_description_{form_version}",
             )
             consent = st.checkbox(
                 "I confirm that I have not entered private student data (required)",
                 value=False,
-                key="privacy_confirmation",
+                key=f"privacy_confirmation_{form_version}",
             )
             submitted = st.form_submit_button(
                 "Submit support case →", type="primary", width="stretch"
@@ -567,6 +670,7 @@ elif page == "Raise a Request":
                     )
                     get_data.clear()
                     st.session_state["created_case"] = new_id
+                    st.session_state["case_form_version"] = form_version + 1
                     st.rerun()
                 except ValueError as error:
                     st.error(str(error))

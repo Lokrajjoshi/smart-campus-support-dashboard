@@ -6,8 +6,8 @@
 ## Evaluation rubric
 
 - [x] **Topic selection (5 marks):** Smart Campus Support & Student Experience Dashboard, a campus-service topic.
-- [x] **Implementation (10 marks):** Python Streamlit application with six pages, filters, charts, data validation and SQLite.
-- [x] **Innovation / real-time application (5 marks):** explainable experience-risk score; submitting a new case immediately updates the dashboard.
+- [x] **Implementation (10 marks):** Python Streamlit application with six pages, filters, charts, validation, SQLite persistence and a request-status workflow.
+- [x] **Innovation / real-time application (5 marks):** explainable experience-risk score; submitting or updating a case refreshes dashboard analysis.
 - [x] **Concept clarity / viva (5 marks):** see `VIVA_PREPARATION.md` and `PROJECT_WALKTHROUGH.md`.
 
 ## Submission items

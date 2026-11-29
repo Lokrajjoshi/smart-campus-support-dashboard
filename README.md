@@ -1,9 +1,5 @@
 # Smart Campus Support & Student Experience Dashboard
 
-**Student:** Lokraj Joshi  
-**Course:** MCA B Python Programming (MCA411-2)  
-**Component:** CIA 3
-
 ## Project idea
 
 Why can a student still have a poor support experience after a ticket is marked resolved?
@@ -13,11 +9,14 @@ The dashboard compares ticket closure with the student's experience. It analyses
 ## Main features
 
 - Overview of case volume, open cases, resolution rate and experience risk.
-- Search and filters in the Ticket Explorer.
+- Search and filters in the Request Explorer.
 - Service and student-experience charts.
 - A form to add a campus support case.
-- Validation and SQLite storage for submitted cases.
-- Dashboard metrics and charts refresh after a case is submitted.
+- Form validation and SQLite storage for submitted cases.
+- Case ID lookup and a demonstration queue for updating submitted-case status.
+- Resolution notes, status timestamps and reopened-case tracking.
+- Dashboard metrics and charts refresh after a case is submitted or updated.
+- Transparent experience-risk explanations and illustrative priority targets.
 - A visible explanation of the risk score.
 
 ## Sample data
@@ -26,9 +25,13 @@ The project starts with 400 reproducible synthetic campus support cases. The sam
 
 “Real-time” in this project means that the app validates and saves a new case, then refreshes the dashboard immediately. The app does not use a live university support feed.
 
+The Critical (4h), High (24h), Medium (48h) and Low (72h) targets are examples defined for this project. They are not official campus service commitments. The service desk controls have no staff authentication and are for a local academic demonstration only. Do not enter personal or confidential data.
+
+SQLite stores data in `data/campus_support.db` during local use. Streamlit Community Cloud does not guarantee that files stored on its local filesystem persist, so this demo must not be used for real support requests. Real deployment would require durable managed storage and protected staff access.
+
 ## Run the project
 
-Install Python 3.10 or newer. From the project folder, open a terminal and run:
+Install Python 3.11. From the project folder, open a terminal and run:
 
 ```bash
 python -m venv .venv
@@ -66,13 +69,14 @@ Scores are capped at 100. Low is 0–24, Medium is 25–49 and High is 50–100.
 - `data_generator.py`: reproducible sample case generator.
 - `database.py`: SQLite storage and input validation.
 - `risk.py`: experience-risk scoring.
-- `data/`: sample CSV and SQLite database.
+- `data/`: generated sample CSV; the local SQLite database is created automatically on first run.
 - `tests/`: automated tests.
 - `PROJECT_WALKTHROUGH.md`: project explanation.
 - `VIVA_PREPARATION.md`: short viva answers.
+- `DEPLOYMENT.md`: local run and Streamlit deployment instructions.
 
 ## GitHub and deployment
 
 Source repository: [Lokrajjoshi/smart-campus-support-dashboard](https://github.com/Lokrajjoshi/smart-campus-support-dashboard)
 
-After the final project update is pushed, deploy `app.py` from the `main` branch using Streamlit Community Cloud. Add the deployed app URL here and submit both URLs in Google Classroom.
+Deployment steps are in [`DEPLOYMENT.md`](DEPLOYMENT.md). Community Cloud deploys from GitHub, so the final project files must be pushed to the repository first. The app entry point is `app.py` at the repository root.

@@ -4,31 +4,33 @@ Verification date: 29 November 2026.
 
 ## Automated tests
 
-Command:
+Command run from the project folder:
 
 ```bash
-pytest -q
+python -m pytest -q
 ```
 
-Result: **8 passed**. The suite checks repeatable data generation, unique case IDs, valid case statuses, lifecycle fields, risk-score boundaries, missing satisfaction handling, case insertion and invalid service/category rejection.
+Result: **10 passed** in the project virtual environment. Coverage includes repeatable synthetic data, lifecycle fields, experience-risk scoring, case insertion, invalid service/category rejection, status transitions, required resolution notes, reopening, and adding workflow columns to an existing database.
 
-## Application checks
+Python syntax compilation also completed successfully for `app.py` and `database.py`.
 
-The Streamlit application opened all six pages with **zero exceptions**:
+## Streamlit page check
+
+Streamlit AppTest loaded each of the six pages without exceptions:
 
 - Overview
-- Ticket Explorer
-- Service Analytics
-- Experience Analytics
-- Raise New Case
-- About the Project
+- Request Explorer
+- Service Performance
+- Experience Signals
+- Raise a Request
+- About
 
-The new-case form was checked with a non-identifying sample case. It saved case `SCS-0401`, showed the success message, and increased the row count from 400 to 401. The clean 400-case sample database was restored after the check.
+Submitting without privacy confirmation or with a missing required field displayed the correct validation error and kept the entered text. A valid submit saved a new case and reset the form. An isolated end-to-end check then displayed the case in Request Explorer, advanced it to In Progress and Resolved with a resolution note, retrieved its status by case ID, and reloaded all six pages after the update. No Streamlit exceptions occurred.
 
-## Clean sample values
+## Environment note
 
-- Total cases: 400
-- Open or in progress: 80
-- Resolution rate: 80.0%
-- High experience risk: 17
-- Poor experience among resolved cases: 20
+The available verification environment ran Python 3.12.14. The code uses Python features available in the requested Python 3.11 setup, but this environment did not provide Python 3.11 for a direct version-specific run. Run the same test command in the project's Python 3.11 virtual environment before submission.
+
+## Sample data
+
+The built-in records are synthetic. No live university feed or official service target is used. Do not submit real personal or confidential data to the demo application.

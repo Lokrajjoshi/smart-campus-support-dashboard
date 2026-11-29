@@ -2,7 +2,7 @@
 
 ## Short introduction
 
-My project is the **Smart Campus Support & Student Experience Dashboard**. It examines why a student may still have a poor support experience after a ticket is marked resolved. The dashboard analyses waiting time, handoffs, follow-ups, reopened cases and satisfaction, then assigns an explainable experience-risk level. A submitted case is validated, saved in SQLite and included in the updated dashboard.
+My project is the **Smart Campus Support & Student Experience Dashboard**. It examines why a student may still have a poor support experience after a ticket is marked resolved. The dashboard analyses waiting time, handoffs, follow-ups, reopened cases and satisfaction, then assigns an explainable experience-risk level. A submitted case is validated, saved in SQLite, can be tracked by its case ID, and can move through a simple demonstration service workflow.
 
 ## Questions and answers
 
@@ -16,7 +16,19 @@ A resolved ticket can still have Medium or High experience risk if it involved a
 
 ### What does real-time mean in this project?
 
-When a case is submitted, the app validates it, saves it in SQLite and refreshes its metrics and charts. The sample dataset is not a live university feed.
+When a case is submitted, the app validates it, saves it in SQLite and refreshes its metrics and charts. A case ID can be used to look up its status. The demonstration queue can move a submitted case to In Progress or Resolved; a resolution note is required. The sample dataset is not a live university feed.
+
+### How does the request workflow work?
+
+The selected service maps to a department. The service queue displays requests submitted in the app. Status changes are checked against allowed steps, recorded in SQLite, and reflected in the dashboard. A resolved case can be reopened; that sets the reopened flag and clears its current resolution fields.
+
+### What are the service target times?
+
+They are project-defined examples used to demonstrate prioritisation: Critical 4 hours, High 24 hours, Medium 48 hours and Low 72 hours. They are not official university service-level agreements.
+
+### Can this be used as an official campus service?
+
+No. The project uses synthetic baseline records and local SQLite. The demo queue has no staff sign-in. Public deployment needs durable managed storage and protected staff access; the current app is not connected to university systems and should not receive real or confidential requests.
 
 ### Why did you use Streamlit?
 
@@ -40,11 +52,20 @@ No. It is a reproducible set of 400 synthetic campus support cases created for t
 
 ### How did you test the project?
 
-I ran the automated tests and checked that each page opens without a Streamlit exception. I also checked that submitting a valid case saves it and updates the dashboard.
+I ran the automated tests for the sample data, risk scoring, request validation, SQLite persistence and status workflow. I also checked that all six pages open without a Streamlit exception and that a non-identifying demo request can be submitted, tracked and updated.
 
 ### What could be added in a future version?
 
-The dashboard could include a term-by-term comparison, a CSV export or more campus service categories.
+With approval and real operational requirements, a future version could add authenticated staff roles, durable managed database storage, requester notifications, and university-approved service targets.
+
+## Viva demonstration sequence
+
+1. Show the Overview and explain the experience-risk metric.
+2. Submit a non-identifying example request and note its generated case ID.
+3. Use Request Explorer to look up the case and show its automatic service-to-department route.
+4. Move it to In Progress, then resolve it with a short resolution note.
+5. Point out the refreshed case status, resolution details and dashboard counts.
+6. State that the initial records and target times are illustrative and that this is not connected to live university systems.
 
 ## Recall chain
 

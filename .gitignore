@@ -6,4 +6,5 @@ runtime_packages_313/
 .streamlit/secrets.toml
 data/*.db-shm
 data/*.db-wal
+data/*.db
 .DS_Store
