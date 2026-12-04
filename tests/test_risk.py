@@ -30,3 +30,21 @@ def test_high_risk_resolved_case_is_explainable():
 def test_dataframe_columns_added():
     result = add_risk_columns(pd.DataFrame([base_case()]))
     assert {"risk_score", "risk_level", "risk_reasons"}.issubset(result.columns)
+
+
+def test_waiting_time_thresholds_are_exclusive():
+    at_threshold, _, _ = score_experience_risk(base_case(waiting_hours=8))
+    above_threshold, _, reasons = score_experience_risk(base_case(waiting_hours=8.01))
+
+    assert at_threshold == 0
+    assert above_threshold == 5
+    assert "waiting time is over 8 hours (+5)" in reasons
+
+
+def test_resolution_time_thresholds_are_exclusive():
+    at_threshold, _, _ = score_experience_risk(base_case(resolution_hours=24))
+    above_threshold, _, reasons = score_experience_risk(base_case(resolution_hours=24.01))
+
+    assert at_threshold == 0
+    assert above_threshold == 8
+    assert "resolution time is over 24 hours (+8)" in reasons
