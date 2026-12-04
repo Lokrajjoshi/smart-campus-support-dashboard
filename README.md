@@ -1,5 +1,7 @@
 # Smart Campus Support & Student Experience Dashboard
 
+[![Dashboard Quality Gate](https://github.com/Lokrajjoshi/smart-campus-support-dashboard/actions/workflows/quality-gate.yml/badge.svg)](https://github.com/Lokrajjoshi/smart-campus-support-dashboard/actions/workflows/quality-gate.yml)
+
 ## Project idea
 
 Why can a student still have a poor support experience after a ticket is marked resolved?
