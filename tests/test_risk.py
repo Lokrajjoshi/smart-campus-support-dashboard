@@ -48,3 +48,11 @@ def test_resolution_time_thresholds_are_exclusive():
     assert at_threshold == 0
     assert above_threshold == 8
     assert "resolution time is over 24 hours (+8)" in reasons
+
+
+def test_closed_case_without_satisfaction_explains_missing_input():
+    score, level, reasons = score_experience_risk(base_case(satisfaction=None))
+
+    assert score == 0
+    assert level == "Low"
+    assert reasons == ["satisfaction not submitted (+0)"]
