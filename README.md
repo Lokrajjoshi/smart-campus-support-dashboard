@@ -77,6 +77,19 @@ Scores are capped at 100. Low is 0–24, Medium is 25–49 and High is 50–100.
 - `VIVA_PREPARATION.md`: short viva answers.
 - `DEPLOYMENT.md`: local run and Streamlit deployment instructions.
 
+## Quality, accessibility and privacy checklist
+
+Before sharing or deploying the dashboard, verify:
+
+- Run `pytest -q` and keep the result attached to the change or release notes.
+- Test the Overview, Request Explorer, Service Performance, Experience Signals, Raise a Request and About pages with keyboard navigation.
+- Confirm the dashboard remains understandable without relying on chart colour alone: risk labels, status text and table values should remain visible.
+- Submit only synthetic examples; never enter names, student IDs, email addresses or phone numbers.
+- Treat the SQLite file as local demo storage, not as a production support system.
+- Recheck the illustrative target disclaimer before presenting metrics to stakeholders.
+
+This checklist keeps the project’s evidence, accessibility and privacy boundaries visible alongside the implementation.
+
 ## GitHub and deployment
 
 Source repository: [Lokrajjoshi/smart-campus-support-dashboard](https://github.com/Lokrajjoshi/smart-campus-support-dashboard)
