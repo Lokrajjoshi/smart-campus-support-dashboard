@@ -1,4 +1,5 @@
 import pandas as pd
+import pytest
 
 from risk import add_risk_columns, score_experience_risk
 
@@ -56,3 +57,36 @@ def test_closed_case_without_satisfaction_explains_missing_input():
     assert score == 0
     assert level == "Low"
     assert reasons == ["satisfaction not submitted (+0)"]
+
+
+@pytest.mark.parametrize("field", ["waiting_hours", "resolution_hours"])
+@pytest.mark.parametrize("value", [-0.01, float("inf"), float("-inf"), float("nan"), "invalid"])
+def test_time_metrics_reject_invalid_values(field, value):
+    with pytest.raises(ValueError, match=field):
+        score_experience_risk(base_case(**{field: value}))
+
+
+@pytest.mark.parametrize("field", ["follow_ups", "handoffs"])
+@pytest.mark.parametrize("value", [-1, 1.5, float("inf"), "invalid"])
+def test_counts_reject_invalid_values(field, value):
+    with pytest.raises(ValueError, match=field):
+        score_experience_risk(base_case(**{field: value}))
+
+
+@pytest.mark.parametrize("value", [0, 6, 1.5, float("inf"), "invalid", True])
+def test_satisfaction_rejects_invalid_ratings(value):
+    with pytest.raises(ValueError, match="satisfaction"):
+        score_experience_risk(base_case(satisfaction=value))
+
+
+@pytest.mark.parametrize("rating", [1, 5])
+def test_satisfaction_boundary_ratings_remain_valid(rating):
+    score_experience_risk(base_case(satisfaction=rating))
+
+
+def test_missing_resolution_time_and_missing_counts_use_supported_defaults():
+    case = base_case(resolution_hours=None)
+    case.pop("follow_ups")
+    case.pop("handoffs")
+
+    assert score_experience_risk(case) == (0, "Low", ["no experience-risk signals detected"])
