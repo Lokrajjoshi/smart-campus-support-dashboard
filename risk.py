@@ -12,11 +12,15 @@ import pandas as pd
 def _number(case: dict | pd.Series, field: str, *, default=None, optional=False) -> float | None:
     """Read a finite, non-negative numeric input without silently coercing bad data."""
     raw = case.get(field, default)
-    if raw is None or pd.isna(raw):
+    if raw is None:
         if optional:
             return None
         if default is not None:
             return float(default)
+        raise ValueError(f"{field} must be a finite, non-negative number")
+    if pd.isna(raw):
+        if optional:
+            return None
         raise ValueError(f"{field} must be a finite, non-negative number")
 
     try:
@@ -32,8 +36,10 @@ def _number(case: dict | pd.Series, field: str, *, default=None, optional=False)
 def _count(case: dict | pd.Series, field: str) -> int:
     """Read a whole, non-negative count."""
     raw = case.get(field, 0)
-    if raw is None or pd.isna(raw):
+    if raw is None:
         raw = 0
+    elif pd.isna(raw):
+        raise ValueError(f"{field} must be a non-negative whole number")
     if isinstance(raw, bool):
         raise ValueError(f"{field} must be a non-negative whole number")
     try:
@@ -67,7 +73,7 @@ def score_experience_risk(case: dict | pd.Series) -> tuple[int, str, list[str]]:
     Maximum score is capped at 100. Missing satisfaction is not treated as a
     negative rating; unresolved cases get their own explicit risk points.
     Invalid metric values raise ValueError so bad data cannot produce a
-    misleading score.
+    misleading score. A missing resolution time remains valid for open cases.
     """
     score = 0
     reasons: list[str] = []
