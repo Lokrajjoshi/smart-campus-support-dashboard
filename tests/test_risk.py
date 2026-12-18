@@ -60,14 +60,19 @@ def test_closed_case_without_satisfaction_explains_missing_input():
 
 
 @pytest.mark.parametrize("field", ["waiting_hours", "resolution_hours"])
-@pytest.mark.parametrize("value", [-0.01, float("inf"), float("-inf"), float("nan"), "invalid"])
+@pytest.mark.parametrize("value", [-0.01, float("inf"), float("-inf"), "invalid"])
 def test_time_metrics_reject_invalid_values(field, value):
     with pytest.raises(ValueError, match=field):
         score_experience_risk(base_case(**{field: value}))
 
 
+def test_required_waiting_time_rejects_nan():
+    with pytest.raises(ValueError, match="waiting_hours"):
+        score_experience_risk(base_case(waiting_hours=float("nan")))
+
+
 @pytest.mark.parametrize("field", ["follow_ups", "handoffs"])
-@pytest.mark.parametrize("value", [-1, 1.5, float("inf"), "invalid"])
+@pytest.mark.parametrize("value", [-1, 1.5, float("inf"), float("nan"), "invalid"])
 def test_counts_reject_invalid_values(field, value):
     with pytest.raises(ValueError, match=field):
         score_experience_risk(base_case(**{field: value}))
@@ -85,7 +90,7 @@ def test_satisfaction_boundary_ratings_remain_valid(rating):
 
 
 def test_missing_resolution_time_and_missing_counts_use_supported_defaults():
-    case = base_case(resolution_hours=None)
+    case = base_case(resolution_hours=float("nan"))
     case.pop("follow_ups")
     case.pop("handoffs")
 
