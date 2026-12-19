@@ -43,38 +43,38 @@ DESCRIPTIONS = {
 
 
 def generate_cases(count: int = 400, seed: int = 20261120) -> pd.DataFrame:
-    random.seed(seed)
+    rng = random.Random(seed)
     end = datetime(2026, 11, 29, 9, 0)
     rows = []
 
     for index in range(1, count + 1):
-        service = random.choices(list(SERVICES), weights=[18, 15, 9, 8, 7, 9, 8, 9, 7, 10])[0]
-        category = random.choice(SERVICES[service])
-        priority = random.choices(["Low", "Medium", "High", "Critical"], [22, 48, 24, 6])[0]
-        created_at = end - timedelta(hours=random.randint(12, 24 * 150), minutes=random.randint(0, 59))
-        status = random.choices(["Open", "In Progress", "Resolved", "Closed"], [8, 12, 55, 25])[0]
+        service = rng.choices(list(SERVICES), weights=[18, 15, 9, 8, 7, 9, 8, 9, 7, 10])[0]
+        category = rng.choice(SERVICES[service])
+        priority = rng.choices(["Low", "Medium", "High", "Critical"], [22, 48, 24, 6])[0]
+        created_at = end - timedelta(hours=rng.randint(12, 24 * 150), minutes=rng.randint(0, 59))
+        status = rng.choices(["Open", "In Progress", "Resolved", "Closed"], [8, 12, 55, 25])[0]
 
-        waiting_hours = round(max(0.3, random.lognormvariate(2.1, 0.85)), 1)
+        waiting_hours = round(max(0.3, rng.lognormvariate(2.1, 0.85)), 1)
         if priority == "Critical":
             waiting_hours = round(waiting_hours * 0.45, 1)
 
         resolution_hours = None
         resolved_at = None
         if status in {"Resolved", "Closed"}:
-            resolution_hours = round(waiting_hours + random.lognormvariate(2.6, 0.8), 1)
+            resolution_hours = round(waiting_hours + rng.lognormvariate(2.6, 0.8), 1)
             resolved_at = created_at + timedelta(hours=resolution_hours)
             if resolved_at > end:
                 resolved_at = end
                 resolution_hours = round((resolved_at - created_at).total_seconds() / 3600, 1)
 
-        handoffs = random.choices([0, 1, 2, 3, 4], [45, 31, 15, 7, 2])[0]
-        follow_ups = random.choices([0, 1, 2, 3, 4], [47, 29, 15, 7, 2])[0]
-        reopened = status in {"Resolved", "Closed"} and random.random() < (0.05 + 0.04 * min(handoffs, 3))
+        handoffs = rng.choices([0, 1, 2, 3, 4], [45, 31, 15, 7, 2])[0]
+        follow_ups = rng.choices([0, 1, 2, 3, 4], [47, 29, 15, 7, 2])[0]
+        reopened = status in {"Resolved", "Closed"} and rng.random() < (0.05 + 0.04 * min(handoffs, 3))
 
         satisfaction = None
-        if status in {"Resolved", "Closed"} and random.random() < 0.84:
+        if status in {"Resolved", "Closed"} and rng.random() < 0.84:
             quality = 5 - (waiting_hours > 24) - (handoffs >= 2) - (follow_ups >= 2) - reopened
-            satisfaction = max(1, min(5, int(round(random.gauss(quality, 0.8)))))
+            satisfaction = max(1, min(5, int(round(rng.gauss(quality, 0.8)))))
 
         rows.append({
             "case_id": f"SCS-{index:04d}",
