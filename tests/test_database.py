@@ -1,3 +1,4 @@
+import random
 import sqlite3
 
 import pandas as pd
@@ -15,6 +16,15 @@ def test_generator_is_reproducible_and_valid():
     unresolved = ~first.status.isin(["Resolved", "Closed"])
     assert first.loc[unresolved, "resolution_hours"].isna().all()
     assert first.loc[unresolved, "satisfaction"].isna().all()
+
+
+def test_generator_does_not_mutate_global_random_state():
+    random.seed(314159)
+    expected_state = random.getstate()
+
+    generate_cases(10)
+
+    assert random.getstate() == expected_state
 
 
 def test_generated_snapshot_respects_ticket_lifecycle():
