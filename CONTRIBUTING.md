@@ -1,12 +1,12 @@
-# Contributing
+# Contributing to Smart Campus Support Dashboard
 
-Thank you for improving the Smart Campus Support Dashboard.
+Thank you for improving this academic dashboard.
 
-## Before opening a change
+## Before you start
 
-- Keep the sample data synthetic; do not add real student or support information.
-- Read the project README and existing issues before starting.
-- Keep changes focused on dashboard behavior, risk scoring, validation, analytics, or accessibility.
+- Keep all examples and sample data synthetic; never add names, student IDs, email addresses, phone numbers, or other personal information.
+- Read `README.md`, `PROJECT_WALKTHROUGH.md`, and the relevant existing issues before starting.
+- Keep each change focused on dashboard behavior, risk scoring, validation, analytics, accessibility, documentation, or privacy.
 
 ## Local checks
 
@@ -22,10 +22,19 @@ pytest -q
 
 Please include:
 
-- the problem being solved;
+- the problem or user scenario being solved;
 - the files or workflow affected;
-- tests run and their result;
+- the validation commands and results;
 - screenshots for visual changes;
-- accessibility or privacy considerations.
+- accessibility, privacy, and synthetic-data considerations.
 
-Do not use real personal data in screenshots, examples, or issue reports.
+Do not use real personal data in screenshots, examples, fixtures, or issue reports. Do not describe the illustrative service targets as official campus commitments.
+
+## Good first contributions
+
+- Add a focused test for a risk-score boundary.
+- Improve keyboard or screen-reader clarity without relying on colour alone.
+- Clarify a setup or deployment step.
+- Add a deterministic synthetic-data validation case.
+
+Small, tested changes are welcome.
